@@ -1,0 +1,178 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+}
+
+/* CONTAINER */
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 700px;
+  margin: 40px auto;
+  background-color: rgb(237, 233, 233);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.1);
+  transition: 0.3s ease;
+}
+
+/* TITLE */
+h2 {
+  text-align: center;
+}
+
+/* INPUT */
+textarea {
+  height: 80px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+  resize: none;
+  box-sizing: border-box;
+}
+
+/* BUTTON */
+button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+button:hover {
+  background: #114cef;
+}
+
+/* CHAT */
+.response-box {
+  margin-top: 20px;
+  padding: 15px;
+  background: #e8e5e5;
+  border-radius: 8px;
+  min-height: 300px;
+  border: 1px solid #ccc;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  max-height: 400px;
+  scroll-behavior: smooth;
+}
+
+/* USER */
+.user {
+  text-align: right;
+  background: #d1f7c4;
+  padding: 8px 12px;
+  margin: 6px;
+  border-radius: 10px;
+  max-width: 70%;
+  margin-left: auto;
+}
+
+/* AI */
+.ai {
+  text-align: left;
+  background: #f1f1f1;
+  padding: 8px 12px;
+  margin: 6px;
+  border-radius: 10px;
+  max-width: 70%;
+  margin-right: auto;
+}
+
+/* ANIMATION */
+.user, .ai {
+  animation: fadeIn 0.25s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 🌙 DARK MODE */
+.dark {
+  background: #1e1e1e;
+  color: white;
+}
+
+.dark .container {
+  background: #2a2a2a;
+}
+
+.dark .response-box {
+  background: #1f1f1f;
+  border: 1px solid #444;
+}
+
+.dark textarea {
+  background: #333;
+  color: white;
+  border: 1px solid #555;
+}
+
+.dark button {
+  background: #444;
+}
+
+.dark button:hover {
+  background: #666;
+}
+
+.dark .user {
+  background: #2e7d32;
+  color: white;
+}
+
+.dark .ai {
+  background: #424242;
+  color: white;
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 600px) {
+  .container {
+    margin: 10px;
+    padding: 15px;
+  }
+
+  textarea {
+    font-size: 14px;
+    height: 70px;
+  }
+
+  button {
+    font-size: 14px;
+    padding: 10px;
+  }
+
+  .response-box {
+    max-height: 300px;
+  }
+
+  .user,
+  .ai {
+    max-width: 85%;
+    font-size: 14px;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+}
