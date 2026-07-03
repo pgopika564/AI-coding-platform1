@@ -4,9 +4,9 @@ import "./App.css";
 import { useState, useRef, useEffect } from "react";
 
 function App() {
+  const [mode, setMode] = useState("landing"); // landing | chat
   const [prompt, setPrompt] = useState("");
 
-  // 💾 LOAD FROM LOCALSTORAGE (STEP 31)
   const [messages, setMessages] = useState(() => {
     const saved = localStorage.getItem("chat");
     return saved ? JSON.parse(saved) : [];
@@ -21,7 +21,6 @@ function App() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // 💾 SAVE CHAT (STEP 31)
   useEffect(() => {
     localStorage.setItem("chat", JSON.stringify(messages));
   }, [messages]);
@@ -31,12 +30,11 @@ function App() {
 
     const currentPrompt = prompt;
 
-    const userMessage = {
-      role: "user",
-      text: currentPrompt,
-    };
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", text: currentPrompt },
+    ]);
 
-    setMessages((prev) => [...prev, userMessage]);
     setPrompt("");
 
     try {
@@ -44,49 +42,88 @@ function App() {
 
       const res = await fetch("http://localhost:5000/generate", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: currentPrompt }),
       });
 
       const data = await res.json();
 
-      const aiMessage = {
-        role: "ai",
-        text: data.result || "No response",
-      };
-
-      setMessages((prev) => [...prev, aiMessage]);
-
-    } catch (error) {
-      console.error(error);
-
       setMessages((prev) => [
         ...prev,
-        {
-          role: "ai",
-          text: "Something went wrong 😭",
-        },
+        { role: "ai", text: data.result || "No response" },
       ]);
-
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        { role: "ai", text: "Something went wrong 😭" },
+      ]);
     } finally {
       setLoading(false);
     }
   };
 
+  /* ---------------- LANDING PAGE ---------------- */
+  if (mode === "landing") {
+    return (
+      <div className={`landing ${dark ? "dark" : ""}`}>
+
+        {/* NAV */}
+        <nav className="nav">
+          <h2>⚡ AI Coding Platform</h2>
+
+          <div>
+            <button onClick={() => setDark(!dark)}>
+              {dark ? "☀️ Light" : "🌙 Dark"}
+            </button>
+
+            <button onClick={() => setMode("chat")}>
+              Try AI Chat
+            </button>
+          </div>
+        </nav>
+
+        {/* HERO */}
+        <section className="hero">
+          <h1>Build Code Faster with AI 🚀</h1>
+          <p>
+            Your smart AI assistant that writes, fixes, and explains code instantly.
+          </p>
+
+          <button onClick={() => setMode("chat")}>
+            Start Chat
+          </button>
+        </section>
+
+        {/* FEATURES */}
+        <section className="features">
+          <div className="card">⚡ Fast AI Responses</div>
+          <div className="card">🤖 Smart Code Assistant</div>
+          <div className="card">💾 Save Chat History</div>
+        </section>
+
+        {/* FOOTER */}
+        <footer>
+          © 2026 AI Coding Platform 🚀
+        </footer>
+
+      </div>
+    );
+  }
+
+  /* ---------------- CHAT PAGE ---------------- */
   return (
     <div className={`container ${dark ? "dark" : ""}`}>
 
-      <h2>🔥 AI Coding Platform</h2>
-      <p>Generate AI-powered responses instantly.</p>
+      <div className="topbar">
+        <button onClick={() => setMode("landing")}>⬅ Back</button>
 
-      {/* 🌙 DARK MODE */}
-      <button onClick={() => setDark(!dark)}>
-        {dark ? "☀️ Light Mode" : "🌙 Dark Mode"}
-      </button>
+        <h2>🔥 AI Chat</h2>
 
-      {/* 🧹 CLEAR CHAT + STORAGE */}
+        <button onClick={() => setDark(!dark)}>
+          {dark ? "☀️" : "🌙"}
+        </button>
+      </div>
+
       <button
         onClick={() => {
           setMessages([]);
@@ -96,14 +133,9 @@ function App() {
         Clear Chat
       </button>
 
-      {/* CHAT BOX */}
       <div className="response-box">
-
         {messages.map((msg, i) => (
-          <div
-            key={i}
-            className={msg.role === "user" ? "user" : "ai"}
-          >
+          <div key={i} className={msg.role}>
             <b>{msg.role === "user" ? "👤 You" : "🤖 AI"}</b>
 
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -112,9 +144,7 @@ function App() {
 
             {msg.role === "ai" && (
               <button
-                onClick={() =>
-                  navigator.clipboard.writeText(msg.text)
-                }
+                onClick={() => navigator.clipboard.writeText(msg.text)}
               >
                 copy
               </button>
@@ -127,7 +157,6 @@ function App() {
         {loading && <p>🤖 AI is typing...</p>}
       </div>
 
-      {/* INPUT */}
       <textarea
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
